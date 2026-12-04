@@ -247,9 +247,9 @@ private fun SettingsScreen() {
             Section("Animacija punjenja") {
                 SwitchRow("Prikaži borca dok se puni", "Samo na AOD-u i samo dok je punjač priključen.", s.chargeAnim) { v -> Store.update { it.copy(chargeAnim = v) } }
                 if (s.chargeAnim) {
-                    Text("0–30% bela energija · 30–50% zlatna · 50–70% zlatna sa munjama · 70–90% plamena · 90–99% plava · 100% srebrna levitacija. " +
-                        "Kad otkačite punjač, teleportuje se i nestane.", style = MaterialTheme.typography.bodySmall)
-                    SliderRow("Veličina", s.animPx, 12..50, "") { v -> Store.update { it.copy(animPx = v) } }
+                    Text("0–30% bela energija · 30–50% zlatna · 50–70% zlatna sa munjama · 70–90% duga kosa · 90–99% plava · 100% srebrna. " +
+                        "Pri svakom pragu se transformiše. Kad otkačite punjač, smiri se, teleportuje i nestane.", style = MaterialTheme.typography.bodySmall)
+                    SliderRow("Veličina", s.animDp, 100..340, "dp") { v -> Store.update { it.copy(animDp = v) } }
                     SliderRow("Vodoravno", (s.animX * 100).roundToInt(), 0..100, "%") { v -> Store.update { it.copy(animX = v / 100f) } }
                     SliderRow("Uspravno", (s.animY * 100).roundToInt(), 0..100, "%") { v -> Store.update { it.copy(animY = v / 100f) } }
                     OutlinedButton(onClick = {
@@ -319,8 +319,8 @@ private fun Preview(s: Settings, weather: WeatherNow?, notifs: List<NotifIcon>) 
                         val cur = Store.settings.value
                         val fx = cur.fpX * size.width; val fy = cur.fpY * size.height
                         val sc = (size.width / this@pointerInput.density) / screenWidthDp
-                        val aw = Fighter.W * (cur.animPx / 10f).dp.toPx() * sc / 2f
-                        val ah = Fighter.H * (cur.animPx / 10f).dp.toPx() * sc / 2f
+                        val ah = cur.animDp.dp.toPx() * sc / 2f
+                        val aw = ah * Sprites.W / Sprites.H
                         val ax = cur.animX * size.width; val ay = cur.animY * size.height
                         dragTarget = when {
                             cur.fpZone && hypot(start.x - fx, start.y - fy) < 36.dp.toPx() -> 1
@@ -346,7 +346,7 @@ private fun Preview(s: Settings, weather: WeatherNow?, notifs: List<NotifIcon>) 
                     scale = scale, highlightFp = s.fpZone,
                 )
                 if (s.chargeAnim) FighterLayer(
-                    Fighter.Spec(Fighter.Pose.CHARGE, Fighter.Form.GOLD, 0, Fighter.Aura.FLAME), s, 0L, scale = scale,
+                    ChargeDirector.Shot("gold", 0), s, 0L, scale = scale,
                 )
             }
         }

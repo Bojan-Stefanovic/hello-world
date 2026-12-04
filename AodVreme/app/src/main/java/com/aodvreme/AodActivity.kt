@@ -203,7 +203,7 @@ class AodActivity : ComponentActivity(), SensorEventListener {
                     contentVisible = visible, shiftDp = shift,
                 )
                 if (director.active && !(s.pocketMode && near)) {
-                    FighterLayer(director.spec(frame), s, frame)
+                    FighterLayer(director.shot(frame), s, frame)
                 }
             }
         }

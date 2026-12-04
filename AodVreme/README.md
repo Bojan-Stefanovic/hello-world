@@ -1,4 +1,4 @@
-# AOD Vreme 2.2
+# AOD Vreme 2.3
 
 Zamena za Samsungov Always On Display sa podesivim izgledom: sat, datum, temperatura i vreme
 (Open-Meteo, bez API ključa), ikonice obaveštenja, baterija.
@@ -26,7 +26,12 @@ Aplikacija ne može da uključi Samsungov senzor otiska dok je sama prikazana (t
 Zato zona otiska sklanja AOD čim je dodirnete; ako otisak ne prođe iz prvog puta, podignite i ponovo prislonite prst.
 
 ## Animacija punjenja
-Originalni pixel-art borac (tamnoplavi kimono, crveni pojas, beli zavoji) pojavljuje se na AOD-u dok je punjač priključen.
-Faze po procentu: 0–30 bela energija, 30–50 zlatna, 50–70 zlatna sa munjama, 70–90 plamena, 90–99 plava,
-100 srebrna levitacija. Pri otkačinjanju se teleportuje i nestaje. Kod: `Fighter.kt` (crtanje), `ChargeDirector.kt` (tok).
-Pregled svih sličica: `./gradlew testDebugUnitTest` → `app/build/fighter-preview.png`.
+Lik iz gotovih sprite-ova pojavljuje se na AOD-u dok je punjač priključen.
+Faze po procentu: 0–30 bela energija, 30–50 zlatna, 50–70 zlatna sa munjama, 70–90 duga kosa, 90–99 plava,
+100 srebrna. Pri svakom pragu se vidi prelaz (bljesak); ako se punjač priključi na višem procentu, lik prolazi
+kroz sve forme redom. Pri otkačinjanju se smiri, teleportuje i nestaje.
+Kod: `ChargeDirector.kt` (tok), `Sprites.kt` i `ChargeAnimation.kt` (crtanje).
+Sličice: `app/src/main/assets/fighter/` (256×260, providna pozadina, poravnate po stopalima).
+Sličice nisu u repozitorijumu (tuđi lik, samo za ličnu upotrebu). Prave se iz 4 lista sprite-ova:
+`python3 tools/slice_sprites.py list1.jpg list2.jpg list3.jpg list4.jpg app/src/main/assets/fighter`.
+Bez njih aplikacija radi, samo se lik ne prikazuje.

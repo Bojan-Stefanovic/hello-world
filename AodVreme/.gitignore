@@ -4,3 +4,7 @@ local.properties
 .kotlin/
 *.apk
 fighter-preview.png
+
+# Sličice lika (tuđi lik, samo za ličnu upotrebu): ne idu u javni repozitorijum.
+# Prave se alatom tools/slice_sprites.py iz poslatih listova.
+app/src/main/assets/fighter/
