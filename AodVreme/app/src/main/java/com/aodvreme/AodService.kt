@@ -88,21 +88,29 @@ class AodService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun onScreenOff() {
-        if (AodState.visible) {
-            // Ekran ugašen dok je AOD prikazan = korisnik je pritisnuo power: ugasi skroz do sledećeg paljenja.
-            AodState.suppressed = true
+        val powerOnAod = AodState.visible ||
+            android.os.SystemClock.elapsedRealtime() - AodState.powerPressedAt < 1500
+        if (powerOnAod) {
+            // Power dugme dok je AOD prikazan
+            if (Store.settings.value.powerAction == com.aodvreme.Settings.ACTION_OFF) {
+                AodState.suppressed = true          // ugasi skroz do sledećeg paljenja
+            } else {
+                // Kao Samsung: power na AOD-u pali zaključani ekran
+                main.postDelayed({ launch(WakeActivity::class.java) }, 300)
+            }
             return
         }
         main.postDelayed({
             if (AodState.suppressed || AodState.visible || !shouldShow()) return@postDelayed
-            if (!Settings.canDrawOverlays(this)) return@postDelayed
-            try {
-                startActivity(
-                    Intent(this, AodActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                )
-            } catch (_: Exception) {}
+            launch(AodActivity::class.java)
         }, 400)
+    }
+
+    private fun launch(cls: Class<*>) {
+        if (!Settings.canDrawOverlays(this)) return
+        try {
+            startActivity(Intent(this, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        } catch (_: Exception) {}
     }
 
     private fun shouldShow(): Boolean {

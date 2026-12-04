@@ -1,13 +1,25 @@
-# AOD Vreme
+# AOD Vreme 2.0
 
-Zamena za Always On Display: kad se ekran ugasi, prikazuje crn ekran sa satom, datumom,
-a ispod **temperaturu i vreme** (Open-Meteo, bez API ključa). Pravljeno za Samsung (One UI).
+Zamena za Samsungov Always On Display sa podesivim izgledom: sat, datum, temperatura i vreme
+(Open-Meteo, bez API ključa), ikonice obaveštenja, baterija.
 
 Build: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
 
-Posle instalacije u aplikaciji: dozvolite *Prikaz preko drugih aplikacija*, *Bez ograničenja baterije*,
-izaberite grad (ili „Koristi moju lokaciju"), uključite prekidač. Isključite Samsungov AOD.
+## Ponašanje (po uzoru na Samsung AOD)
+| Radnja | Šta se desi |
+|---|---|
+| Jedan dodir | pojačava osvetljenje na X s (u režimu „Dodirni za prikaz" prikazuje sadržaj) |
+| Podizanje telefona | isto kao dodir (akcelerometar) |
+| Dvostruki dodir | zaključani ekran / PIN-šablon odmah / ništa (podesivo) |
+| Dodir na zonu otiska | AOD odmah nestaje, ispod je zaključani ekran sa aktivnim senzorom |
+| Power dugme | zaključani ekran (kao Samsung) ili potpuno gašenje |
+| U džepu (senzor blizine) | prikaz se gasi |
+| Svetlo u prostoriji | automatska osnovna osvetljenost |
 
-- Dodir → otključavanje; power dugme dok je sat prikazan → ekran se gasi skroz do sledećeg paljenja.
-- Ne prikazuje se tokom poziva; opciono gašenje posle X min i ispod X% baterije.
-- Sadržaj se pomera svakog minuta (zaštita od burn-in-a), osvetljenost podesiva (podrazumevano 5%).
+## Podešavanja izgleda
+Font (11 sistemskih + sopstveni TTF/OTF), sat vodoravno ili uspravno, veličina sata i teksta,
+pozicija (prevlačenjem u pregledu ili klizačima), boje, šta se prikazuje, zaštita od burn-in-a.
+
+## Ograničenje
+Aplikacija ne može da uključi Samsungov senzor otiska dok je sama prikazana (to može samo sistemski AOD).
+Zato zona otiska sklanja AOD čim je dodirnete; ako otisak ne prođe iz prvog puta, podignite i ponovo prislonite prst.

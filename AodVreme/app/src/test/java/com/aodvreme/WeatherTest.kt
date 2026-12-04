@@ -30,3 +30,19 @@ class WeatherTest {
         assertEquals("🌙", Weather.describe(0, false).first)
     }
 }
+
+class SettingsTest {
+    @Test fun jsonRoundTrip() {
+        val s = Settings(enabled = true, placeName = "Novi Sad", lat = 45.25, lon = 19.84, fontKey = "serif",
+            clockStyle = Settings.STYLE_V, clockSize = 120, posX = 0.3f, posY = 0.6f, clockColor = 0xFF4FC3F7,
+            showMinMax = false, doubleTap = Settings.ACTION_BOUNCER, powerAction = Settings.ACTION_OFF, fpY = 0.9f, fpSize = 80)
+        assertEquals(s, Settings.fromJson(s.toJson()))
+    }
+
+    @Test fun missingKeysUseDefaults() {
+        val s = Settings.fromJson("{\"clockSize\":100}")
+        assertEquals(100, s.clockSize)
+        assertEquals(Settings().textSize, s.textSize)
+        assertTrue(s.lat.isNaN())
+    }
+}

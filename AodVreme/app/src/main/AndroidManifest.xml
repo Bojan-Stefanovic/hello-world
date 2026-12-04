@@ -38,6 +38,25 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.AodVreme.Black" />
 
+        <activity
+            android:name=".WakeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.aodvreme.wake"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.AodVreme.Transparent" />
+
+        <service
+            android:name=".NotifListener"
+            android:exported="true"
+            android:label="AOD Vreme – ikonice obaveštenja"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".AodService"
             android:exported="false"
