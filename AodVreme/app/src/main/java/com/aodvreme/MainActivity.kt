@@ -5,6 +5,10 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
@@ -62,6 +66,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -165,7 +170,11 @@ private fun SettingsScreen() {
 
             Section("Prikaz") {
                 Label("Režim")
-                Chips(listOf(Settings.MODE_ALWAYS to "Uvek prikaži", Settings.MODE_TAP to "Dodirni za prikaz"), s.mode) { v -> Store.update { it.copy(mode = v) } }
+                Chips(
+                    listOf(Settings.MODE_AUTO to "Auto (gasi u mraku)", Settings.MODE_ALWAYS to "Uvek prikaži", Settings.MODE_TAP to "Dodirni za prikaz"),
+                    s.mode,
+                ) { v -> Store.update { it.copy(mode = v) } }
+                if (s.mode == Settings.MODE_AUTO) DarkSettings(s)
                 Label("Sat")
                 Chips(listOf(Settings.STYLE_H to "12:34", Settings.STYLE_V to "12 / 34 (uspravno)"), s.clockStyle) { v -> Store.update { it.copy(clockStyle = v) } }
                 Label("Font")
@@ -317,6 +326,40 @@ private fun Preview(s: Settings, weather: WeatherNow?, notifs: List<NotifIcon>) 
             modifier = Modifier.padding(top = 4.dp))
         TextButton(onClick = { ctx.startActivity(Intent(ctx, AodActivity::class.java)) }) { Text("Probaj na celom ekranu") }
     }
+}
+
+// ---------------- Auto režim ----------------
+
+@Composable
+private fun DarkSettings(s: Settings) {
+    val ctx = LocalContext.current
+    var lux by remember { mutableStateOf<Float?>(null) }
+    DisposableEffect(Unit) {
+        val sm = ctx.getSystemService(SensorManager::class.java)
+        val l = object : SensorEventListener {
+            override fun onSensorChanged(e: SensorEvent) { lux = e.values[0] }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        val sensor = sm.getDefaultSensor(Sensor.TYPE_LIGHT)
+        sensor?.let { sm.registerListener(l, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        onDispose { sm.unregisterListener(l) }
+    }
+    Text(
+        "U mraku ekran odmah postaje crn, a gasi se posle isteka ekrana podešenog na telefonu. " +
+            "Kad se upali svetlo, AOD se vraća. Dodir ili podizanje ga i u mraku prikažu na kratko.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    SliderRow("Prag mraka", s.darkLux, 1..30, "lx") { v -> Store.update { it.copy(darkLux = v) } }
+    Text(
+        "Trenutno svetlo: " + (lux?.let { "${it.roundToInt()} lx" + if (it < s.darkLux) " → mrak" else " → svetlo" } ?: "senzor nije dostupan"),
+        style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
+    )
+    val hasWake = remember { ctx.getSystemService(SensorManager::class.java).getDefaultSensor(Sensor.TYPE_LIGHT, true) != null }
+    if (!hasWake) Text(
+        "Ovaj telefon nema senzor svetla koji radi dok je ekran ugašen, pa se svetlo proverava na ~2–9 min. " +
+            "AOD se zato vraća sa malim zakašnjenjem (ili odmah kad pritisnete power).",
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 // ---------------- Uključivanje ----------------

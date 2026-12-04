@@ -37,12 +37,16 @@ class AodService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val main = Handler(Looper.getMainLooper())
+    private lateinit var darkWatch: DarkWatch
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> onScreenOff()
-                Intent.ACTION_SCREEN_ON -> if (!AodState.visible) AodState.suppressed = false
+                Intent.ACTION_SCREEN_ON -> {
+                    darkWatch.stop()
+                    if (!AodState.visible) { AodState.suppressed = false; AodState.darkOff = false }
+                }
                 Intent.ACTION_USER_PRESENT -> {
                     AodState.suppressed = false
                     AodState.dismiss.value++
@@ -53,6 +57,13 @@ class AodService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
+        darkWatch = DarkWatch(this) {
+            // Upalilo se svetlo: vrati AOD
+            AodState.darkOff = false
+            AodState.suppressed = false
+            if (shouldShow()) launch(AodActivity::class.java)
+        }
         ServiceCompat.startForeground(
             this, NOTIF_ID, notification(),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
@@ -80,6 +91,8 @@ class AodService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
 
     override fun onDestroy() {
+        darkWatch.stop()
+        instance = null
         unregisterReceiver(receiver)
         scope.cancel()
         super.onDestroy()
@@ -88,6 +101,11 @@ class AodService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun onScreenOff() {
+        if (AodState.darkOff) {
+            // AUTO režim: ekran ugašen zbog mraka – čekaj svetlo
+            darkWatch.start()
+            return
+        }
         val powerOnAod = AodState.visible ||
             android.os.SystemClock.elapsedRealtime() - AodState.powerPressedAt < 1500
         if (powerOnAod) {
@@ -143,6 +161,8 @@ class AodService : Service() {
     companion object {
         private const val CHANNEL = "aod"
         private const val NOTIF_ID = 1
+        @Volatile var instance: AodService? = null
+        fun checkDarkNow() { instance?.darkWatch?.sample() }
 
         fun start(context: Context) =
             ContextCompat.startForegroundService(context, Intent(context, AodService::class.java))

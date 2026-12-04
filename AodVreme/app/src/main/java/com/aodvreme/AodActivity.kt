@@ -66,6 +66,12 @@ class AodActivity : ComponentActivity(), SensorEventListener {
     private var boostedUntil by mutableLongStateOf(0L)
     private var near by mutableStateOf(false)
     private var lux by mutableFloatStateOf(-1f)
+    /** AUTO režim: u mraku (posle 3 s ispod praga). */
+    private var dark by mutableStateOf(false)
+    private var darkSince = 0L
+    private val checkDark = Runnable {
+        if (darkSince > 0 && SystemClock.elapsedRealtime() - darkSince >= DARK_DELAY_MS) dark = true
+    }
 
     // Detekcija podizanja
     private var gravity: FloatArray? = null
@@ -97,7 +103,7 @@ class AodActivity : ComponentActivity(), SensorEventListener {
 
         // Osvetljenost prati stanje (dodir/podizanje, senzor svetla, džep)
         lifecycleScope.launch {
-            snapshotFlow { Triple(boostedUntil, near, lux) }.collect { applyBrightness() }
+            snapshotFlow { listOf(boostedUntil, near, lux, dark) }.collect { applyBrightness() }
         }
         lifecycleScope.launch { Store.settings.collect { applyBrightness() } }
 
@@ -127,7 +133,11 @@ class AodActivity : ComponentActivity(), SensorEventListener {
                 if (left > 0) { delay(left); tick = SystemClock.elapsedRealtime() }
             }
             val boosted = boostedUntil > maxOf(tick, SystemClock.elapsedRealtime() - 1)
-            val visible = !(s.pocketMode && near) && (s.mode == Settings.MODE_ALWAYS || boosted)
+            val visible = !(s.pocketMode && near) && when (s.mode) {
+                Settings.MODE_TAP -> boosted
+                Settings.MODE_AUTO -> !dark || boosted
+                else -> true
+            }
 
             Box(
                 Modifier.fillMaxSize().background(Color.Black)
@@ -177,7 +187,17 @@ class AodActivity : ComponentActivity(), SensorEventListener {
         val s = Store.settings.value
         val base = if (s.autoBrightness && lux >= 0) autoBrightness(s.dimPct, lux) else s.dimPct.toFloat()
         val boosted = boostedUntil > SystemClock.elapsedRealtime()
+        val darkNow = s.mode == Settings.MODE_AUTO && dark && !boosted
+        // U mraku: crn ekran, a gašenje prepuštamo sistemskom isteku ekrana (ne držimo ga upaljenim).
+        if (darkNow) {
+            AodState.darkOff = true
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            AodState.darkOff = false
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         val pct = when {
+            darkNow -> 1f
             s.pocketMode && near -> 1f
             boosted -> maxOf(base, s.activePct.toFloat())
             else -> base
@@ -208,7 +228,7 @@ class AodActivity : ComponentActivity(), SensorEventListener {
         if (s.pocketMode) sensors.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let {
             sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
         }
-        if (s.autoBrightness) sensors.getDefaultSensor(Sensor.TYPE_LIGHT)?.let {
+        if (s.autoBrightness || s.mode == Settings.MODE_AUTO) sensors.getDefaultSensor(Sensor.TYPE_LIGHT)?.let {
             sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
         }
     }
@@ -221,12 +241,28 @@ class AodActivity : ComponentActivity(), SensorEventListener {
     override fun onSensorChanged(e: SensorEvent) {
         when (e.sensor.type) {
             Sensor.TYPE_PROXIMITY -> near = e.values[0] < e.sensor.maximumRange.coerceAtMost(5f)
-            Sensor.TYPE_LIGHT -> lux = e.values[0]
+            Sensor.TYPE_LIGHT -> { lux = e.values[0]; onLux(lux) }
             Sensor.TYPE_ACCELEROMETER -> onAccel(e.values)
         }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    /** Mrak = ispod praga 3 s; svetlo = iznad dvostrukog praga (histereza, da ne treperi). */
+    private fun onLux(v: Float) {
+        val s = Store.settings.value
+        if (s.mode != Settings.MODE_AUTO) { dark = false; darkSince = 0; return }
+        if (v < s.darkLux) {
+            if (darkSince == 0L) {
+                darkSince = SystemClock.elapsedRealtime()
+                handler.postDelayed(checkDark, DARK_DELAY_MS)
+            }
+        } else if (v > s.darkLux * 2 + 2) {
+            darkSince = 0
+            handler.removeCallbacks(checkDark)
+            dark = false
+        }
+    }
 
     /** Podizanje = gravitacija promeni pravac za >30° u odnosu na sporo praćeni "mirni" položaj. */
     private fun onAccel(v: FloatArray) {
@@ -279,7 +315,7 @@ class AodActivity : ComponentActivity(), SensorEventListener {
     override fun onStop() {
         super.onStop()
         AodState.visible = false
-        if (!getSystemService(PowerManager::class.java).isInteractive) {
+        if (!getSystemService(PowerManager::class.java).isInteractive && !AodState.darkOff) {
             AodState.powerPressedAt = SystemClock.elapsedRealtime()
         }
         if (!isChangingConfigurations) finishQuietly()
@@ -288,8 +324,11 @@ class AodActivity : ComponentActivity(), SensorEventListener {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         AodState.visible = false
+        if (getSystemService(PowerManager::class.java).isInteractive) AodState.darkOff = false
         super.onDestroy()
     }
+
+    companion object { private const val DARK_DELAY_MS = 3000L }
 
     private fun deviceInfo(): DeviceInfo {
         val bm = getSystemService(BatteryManager::class.java)

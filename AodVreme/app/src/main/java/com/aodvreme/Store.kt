@@ -15,7 +15,8 @@ data class Settings(
     val lat: Double = Double.NaN,
     val lon: Double = Double.NaN,
     // Prikaz
-    val mode: String = MODE_ALWAYS,          // ALWAYS | TAP (dodirni za prikaz)
+    val mode: String = MODE_ALWAYS,          // ALWAYS | TAP (dodirni za prikaz) | AUTO (gasi u mraku)
+    val darkLux: Int = 3,                    // AUTO: ispod ovoliko luksa = mrak
     val fontKey: String = "thin",            // ključ iz Fonts.presets ili "custom"
     val clockStyle: String = STYLE_H,        // H vodoravno | V uspravno (sati iznad minuta)
     val clockSize: Int = 84,                 // sp
@@ -56,7 +57,7 @@ data class Settings(
     fun toJson(): String = JSONObject().apply {
         put("enabled", enabled); put("placeName", placeName)
         if (hasPlace) { put("lat", lat); put("lon", lon) }
-        put("mode", mode); put("fontKey", fontKey); put("clockStyle", clockStyle)
+        put("mode", mode); put("darkLux", darkLux); put("fontKey", fontKey); put("clockStyle", clockStyle)
         put("clockSize", clockSize); put("textSize", textSize); put("posX", posX.toDouble()); put("posY", posY.toDouble())
         put("clockColor", clockColor); put("textColor", textColor)
         put("showDate", showDate); put("showWeather", showWeather); put("showMinMax", showMinMax)
@@ -71,6 +72,7 @@ data class Settings(
     companion object {
         const val MODE_ALWAYS = "ALWAYS"
         const val MODE_TAP = "TAP"
+        const val MODE_AUTO = "AUTO"
         const val STYLE_H = "H"
         const val STYLE_V = "V"
         const val ACTION_LOCK = "LOCK"
@@ -89,7 +91,7 @@ data class Settings(
             return Settings(
                 enabled = b("enabled", d.enabled), placeName = s("placeName", d.placeName),
                 lat = o.optDouble("lat", Double.NaN), lon = o.optDouble("lon", Double.NaN),
-                mode = s("mode", d.mode), fontKey = s("fontKey", d.fontKey), clockStyle = s("clockStyle", d.clockStyle),
+                mode = s("mode", d.mode), darkLux = i("darkLux", d.darkLux), fontKey = s("fontKey", d.fontKey), clockStyle = s("clockStyle", d.clockStyle),
                 clockSize = i("clockSize", d.clockSize), textSize = i("textSize", d.textSize),
                 posX = f("posX", d.posX), posY = f("posY", d.posY),
                 clockColor = l("clockColor", d.clockColor), textColor = l("textColor", d.textColor),
@@ -192,6 +194,8 @@ object AodState {
     @Volatile var suppressed = false
     /** elapsedRealtime kada je ekran ugašen dok je AOD bio prikazan (power dugme). */
     @Volatile var powerPressedAt = 0L
+    /** AUTO režim: ekran je ugašen zbog mraka (ne zbog power dugmeta); servis čeka da se upali svetlo. */
+    @Volatile var darkOff = false
     /** Signal AOD ekranu da se zatvori (npr. telefon otključan). */
     val dismiss = MutableStateFlow(0)
 }

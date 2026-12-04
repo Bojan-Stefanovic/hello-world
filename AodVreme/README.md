@@ -1,4 +1,4 @@
-# AOD Vreme 2.0
+# AOD Vreme 2.1
 
 Zamena za Samsungov Always On Display sa podesivim izgledom: sat, datum, temperatura i vreme
 (Open-Meteo, bez API ključa), ikonice obaveštenja, baterija.
@@ -14,6 +14,7 @@ Build: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
 | Dodir na zonu otiska | AOD odmah nestaje, ispod je zaključani ekran sa aktivnim senzorom |
 | Power dugme | zaključani ekran (kao Samsung) ili potpuno gašenje |
 | U džepu (senzor blizine) | prikaz se gasi |
+| Režim Auto, u mraku | ekran odmah crn, gasi se po isteku ekrana; vraća se kad se upali svetlo |
 | Svetlo u prostoriji | automatska osnovna osvetljenost |
 
 ## Podešavanja izgleda
