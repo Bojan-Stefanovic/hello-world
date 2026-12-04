@@ -68,6 +68,19 @@ class AodActivity : ComponentActivity(), SensorEventListener {
     private var lux by mutableFloatStateOf(-1f)
     /** AUTO režim: u mraku (posle 3 s ispod praga). */
     private var dark by mutableStateOf(false)
+    /** Punjač i procenat (živo, preko ACTION_BATTERY_CHANGED); u demo režimu simulirano. */
+    private var plugged by mutableStateOf(false)
+    private var level by mutableStateOf(0)
+    private var demo = false
+    private val batteryReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: Intent) {
+            if (demo) return
+            plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            val lv = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1); val sc = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+            if (lv >= 0) level = lv * 100 / sc.coerceAtLeast(1)
+        }
+    }
+    private val director = ChargeDirector()
     private var darkSince = 0L
     private val checkDark = Runnable {
         if (darkSince > 0 && SystemClock.elapsedRealtime() - darkSince >= DARK_DELAY_MS) dark = true
@@ -93,6 +106,16 @@ class AodActivity : ComponentActivity(), SensorEventListener {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         sensors = getSystemService(SensorManager::class.java)
+        demo = intent?.getBooleanExtra(EXTRA_DEMO, false) == true
+        registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        if (demo) lifecycleScope.launch {
+            // Demo: priključen punjač, procenat raste od 8% do 100%, pa otkačen
+            plugged = true; level = 8
+            delay(5000)
+            while (level < 100) { level = (level + 1).coerceAtMost(100); delay(280) }
+            delay(6000)
+            plugged = false
+        }
         startDismiss = AodState.dismiss.value
 
         val timeout = Store.settings.value.timeoutMin
@@ -103,7 +126,7 @@ class AodActivity : ComponentActivity(), SensorEventListener {
 
         // Osvetljenost prati stanje (dodir/podizanje, senzor svetla, džep)
         lifecycleScope.launch {
-            snapshotFlow { listOf(boostedUntil, near, lux, dark) }.collect { applyBrightness() }
+            snapshotFlow { listOf(boostedUntil, near, lux, dark, plugged) }.collect { applyBrightness() }
         }
         lifecycleScope.launch { Store.settings.collect { applyBrightness() } }
 
@@ -133,9 +156,20 @@ class AodActivity : ComponentActivity(), SensorEventListener {
                 if (left > 0) { delay(left); tick = SystemClock.elapsedRealtime() }
             }
             val boosted = boostedUntil > maxOf(tick, SystemClock.elapsedRealtime() - 1)
+            val animOn = s.chargeAnim && plugged
+            var frame by remember { mutableLongStateOf(0L) }
+            LaunchedEffect(animOn, s.chargeAnim) {
+                while (true) {
+                    val now = SystemClock.elapsedRealtime()
+                    director.update(now, s.chargeAnim && plugged, level)
+                    frame = now
+                    if (!director.active && !(s.chargeAnim && plugged)) break
+                    delay(ChargeDirector.FRAME_MS)
+                }
+            }
             val visible = !(s.pocketMode && near) && when (s.mode) {
                 Settings.MODE_TAP -> boosted
-                Settings.MODE_AUTO -> !dark || boosted
+                Settings.MODE_AUTO -> !dark || boosted || animOn
                 else -> true
             }
 
@@ -168,6 +202,9 @@ class AodActivity : ComponentActivity(), SensorEventListener {
                     is24h = DateFormat.is24HourFormat(this@AodActivity), device = device,
                     contentVisible = visible, shiftDp = shift,
                 )
+                if (director.active && !(s.pocketMode && near)) {
+                    FighterLayer(director.spec(frame), s, frame)
+                }
             }
         }
     }
@@ -187,7 +224,8 @@ class AodActivity : ComponentActivity(), SensorEventListener {
         val s = Store.settings.value
         val base = if (s.autoBrightness && lux >= 0) autoBrightness(s.dimPct, lux) else s.dimPct.toFloat()
         val boosted = boostedUntil > SystemClock.elapsedRealtime()
-        val darkNow = s.mode == Settings.MODE_AUTO && dark && !boosted
+        // Dok se puni sa animacijom, ne gasi se ni u mraku – samo ostaje prigušeno.
+        val darkNow = s.mode == Settings.MODE_AUTO && dark && !boosted && !(s.chargeAnim && plugged)
         // U mraku: crn ekran, a gašenje prepuštamo sistemskom isteku ekrana (ne držimo ga upaljenim).
         if (darkNow) {
             AodState.darkOff = true
@@ -323,12 +361,16 @@ class AodActivity : ComponentActivity(), SensorEventListener {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         AodState.visible = false
         if (getSystemService(PowerManager::class.java).isInteractive) AodState.darkOff = false
         super.onDestroy()
     }
 
-    companion object { private const val DARK_DELAY_MS = 3000L }
+    companion object {
+        private const val DARK_DELAY_MS = 3000L
+        const val EXTRA_DEMO = "demo"
+    }
 
     private fun deviceInfo(): DeviceInfo {
         val bm = getSystemService(BatteryManager::class.java)
@@ -336,6 +378,6 @@ class AodActivity : ComponentActivity(), SensorEventListener {
         val status = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             ?.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
-        return DeviceInfo(pct, charging)
+        return if (demo) DeviceInfo(level, plugged) else DeviceInfo(pct, charging)
     }
 }

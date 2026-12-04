@@ -48,6 +48,11 @@ data class Settings(
     val fpX: Float = 0.5f,
     val fpY: Float = 0.87f,
     val fpSize: Int = 64,                    // dp
+    // Animacija punjenja
+    val chargeAnim: Boolean = true,
+    val animPx: Int = 25,                    // veličina jednog piksela lika u desetinkama dp (25 = 2,5 dp)
+    val animX: Float = 0.5f,
+    val animY: Float = 0.66f,
     // Gašenje / baterija
     val timeoutMin: Int = 0,                 // 0 = nikad
     val minBatteryPct: Int = 15,             // 0 = uvek
@@ -66,6 +71,7 @@ data class Settings(
         put("dimPct", dimPct); put("activePct", activePct); put("activeSec", activeSec); put("autoBrightness", autoBrightness)
         put("liftToWake", liftToWake); put("pocketMode", pocketMode); put("doubleTap", doubleTap); put("powerAction", powerAction)
         put("fpZone", fpZone); put("fpIcon", fpIcon); put("fpX", fpX.toDouble()); put("fpY", fpY.toDouble()); put("fpSize", fpSize)
+        put("chargeAnim", chargeAnim); put("animPx", animPx); put("animX", animX.toDouble()); put("animY", animY.toDouble())
         put("timeoutMin", timeoutMin); put("minBatteryPct", minBatteryPct)
     }.toString()
 
@@ -105,6 +111,8 @@ data class Settings(
                 doubleTap = s("doubleTap", d.doubleTap), powerAction = s("powerAction", d.powerAction),
                 fpZone = b("fpZone", d.fpZone), fpIcon = b("fpIcon", d.fpIcon),
                 fpX = f("fpX", d.fpX), fpY = f("fpY", d.fpY), fpSize = i("fpSize", d.fpSize),
+                chargeAnim = b("chargeAnim", d.chargeAnim), animPx = i("animPx", d.animPx),
+                animX = f("animX", d.animX), animY = f("animY", d.animY),
                 timeoutMin = i("timeoutMin", d.timeoutMin), minBatteryPct = i("minBatteryPct", d.minBatteryPct),
             )
         }

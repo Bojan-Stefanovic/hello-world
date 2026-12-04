@@ -244,11 +244,25 @@ private fun SettingsScreen() {
                 }
             }
 
+            Section("Animacija punjenja") {
+                SwitchRow("Prikaži borca dok se puni", "Samo na AOD-u i samo dok je punjač priključen.", s.chargeAnim) { v -> Store.update { it.copy(chargeAnim = v) } }
+                if (s.chargeAnim) {
+                    Text("0–30% bela energija · 30–50% zlatna · 50–70% zlatna sa munjama · 70–90% plamena · 90–99% plava · 100% srebrna levitacija. " +
+                        "Kad otkačite punjač, teleportuje se i nestane.", style = MaterialTheme.typography.bodySmall)
+                    SliderRow("Veličina", s.animPx, 12..50, "") { v -> Store.update { it.copy(animPx = v) } }
+                    SliderRow("Vodoravno", (s.animX * 100).roundToInt(), 0..100, "%") { v -> Store.update { it.copy(animX = v / 100f) } }
+                    SliderRow("Uspravno", (s.animY * 100).roundToInt(), 0..100, "%") { v -> Store.update { it.copy(animY = v / 100f) } }
+                    OutlinedButton(onClick = {
+                        ctx.startActivity(Intent(ctx, AodActivity::class.java).putExtra(AodActivity.EXTRA_DEMO, true))
+                    }) { Text("Probaj animaciju (demo punjenja 8→100%)") }
+                }
+            }
+
             LocationSection(s, weather)
 
             Section("Baterija i gašenje") {
                 Label("Ugasi AOD posle")
-                Chips(listOf("0" to "Nikad", "15" to "15 min", "30" to "30 min", "60" to "1 h", "120" to "2 h"), s.timeoutMin.toString()) { v -> Store.update { it.copy(timeoutMin = v.toInt()) } }
+                Chips(listOf("0" to "Nikad", "3" to "3 min", "5" to "5 min", "10" to "10 min", "15" to "15 min", "30" to "30 min"), s.timeoutMin.toString()) { v -> Store.update { it.copy(timeoutMin = v.toInt()) } }
                 Label("Ne prikazuj kad je baterija ispod (osim na punjaču)")
                 Chips(listOf("0" to "Uvek prikaži", "15" to "15%", "30" to "30%"), s.minBatteryPct.toString()) { v -> Store.update { it.copy(minBatteryPct = v.toInt()) } }
             }
@@ -289,7 +303,7 @@ private fun Preview(s: Settings, weather: WeatherNow?, notifs: List<NotifIcon>) 
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val screen = remember { screenSize(ctx) }
-    var dragFp by remember { mutableStateOf(false) }
+    var dragTarget by remember { mutableIntStateOf(0) }   // 0 sat, 1 otisak, 2 lik
     var boxPx by remember { mutableStateOf(IntSize.Zero) }
     val screenWidthDp = with(density) { screen.width.toDp().value }
 
@@ -299,17 +313,28 @@ private fun Preview(s: Settings, weather: WeatherNow?, notifs: List<NotifIcon>) 
                 .background(Color.Black, RoundedCornerShape(18.dp))
                 .border(1.dp, Color.DarkGray, RoundedCornerShape(18.dp))
                 .onSizeChanged { boxPx = it }
-                .pointerInput(dragFp) {
+                .pointerInput(Unit) {
                     detectDragGestures(onDragStart = { start ->
-                        // Ako je drag počeo na ikonici otiska, pomeraj nju
+                        // Šta se pomera: ikonica otiska, lik (animacija punjenja) ili sat
                         val cur = Store.settings.value
                         val fx = cur.fpX * size.width; val fy = cur.fpY * size.height
-                        if (cur.fpZone && hypot(start.x - fx, start.y - fy) < 36.dp.toPx()) dragFp = true
-                    }, onDragEnd = { dragFp = false }) { change, d ->
+                        val sc = (size.width / this@pointerInput.density) / screenWidthDp
+                        val aw = Fighter.W * (cur.animPx / 10f).dp.toPx() * sc / 2f
+                        val ah = Fighter.H * (cur.animPx / 10f).dp.toPx() * sc / 2f
+                        val ax = cur.animX * size.width; val ay = cur.animY * size.height
+                        dragTarget = when {
+                            cur.fpZone && hypot(start.x - fx, start.y - fy) < 36.dp.toPx() -> 1
+                            cur.chargeAnim && kotlin.math.abs(start.x - ax) < aw * 0.6f && kotlin.math.abs(start.y - ay) < ah * 0.7f -> 2
+                            else -> 0
+                        }
+                    }, onDragEnd = { dragTarget = 0 }) { change, d ->
                         change.consume()
                         val dx = d.x / size.width; val dy = d.y / size.height
-                        if (dragFp) Store.update { it.copy(fpX = (it.fpX + dx).coerceIn(0f, 1f), fpY = (it.fpY + dy).coerceIn(0f, 1f)) }
-                        else Store.update { it.copy(posX = (it.posX + dx).coerceIn(0f, 1f), posY = (it.posY + dy).coerceIn(0f, 1f)) }
+                        when (dragTarget) {
+                            1 -> Store.update { it.copy(fpX = (it.fpX + dx).coerceIn(0f, 1f), fpY = (it.fpY + dy).coerceIn(0f, 1f)) }
+                            2 -> Store.update { it.copy(animX = (it.animX + dx).coerceIn(0f, 1f), animY = (it.animY + dy).coerceIn(0f, 1f)) }
+                            else -> Store.update { it.copy(posX = (it.posX + dx).coerceIn(0f, 1f), posY = (it.posY + dy).coerceIn(0f, 1f)) }
+                        }
                     }
                 },
         ) {
@@ -320,9 +345,12 @@ private fun Preview(s: Settings, weather: WeatherNow?, notifs: List<NotifIcon>) 
                     is24h = DateFormat.is24HourFormat(ctx), device = DeviceInfo(76, false),
                     scale = scale, highlightFp = s.fpZone,
                 )
+                if (s.chargeAnim) FighterLayer(
+                    Fighter.Spec(Fighter.Pose.CHARGE, Fighter.Form.GOLD, 0, Fighter.Aura.FLAME), s, 0L, scale = scale,
+                )
             }
         }
-        Text("Prevucite sat ili ikonicu otiska da ih pomerite", style = MaterialTheme.typography.labelSmall,
+        Text("Prevucite sat, lik ili ikonicu otiska da ih pomerite", style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(top = 4.dp))
         TextButton(onClick = { ctx.startActivity(Intent(ctx, AodActivity::class.java)) }) { Text("Probaj na celom ekranu") }
     }
