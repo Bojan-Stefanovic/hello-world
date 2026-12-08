@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">DocView</string>
+    <string name="open_file">Open file</string>
+    <string name="recent">Recent</string>
+    <string name="favorites">Favorites</string>
+    <string name="search_recent">Search recent files</string>
+    <string name="filter_all">All</string>
+    <string name="filter_pdf">PDF</string>
+    <string name="filter_word">Documents</string>
+    <string name="filter_excel">Sheets</string>
+    <string name="filter_ppt">Slides</string>
+    <string name="filter_text">Text</string>
+    <string name="filter_images">Images</string>
+    <string name="empty_title">No recent files</string>
+    <string name="empty_body">Open a document from your phone to get started. DocView works fully offline: no ads, no internet access.</string>
+    <string name="no_results">No files match</string>
+    <string name="supported">Supported formats</string>
+    <string name="offline_badge">Offline · No ads · No tracking</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="lang_system">System default</string>
+    <string name="lang_en" translatable="false">English</string>
+    <string name="lang_sr" translatable="false">Srpski (latinica)</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="about">About</string>
+    <string name="about_body">DocView %1$s, an offline document reader.\nThe app has no internet permission, no ads and no tracking. Your files never leave the phone.</string>
+    <string name="remove_from_list">Remove from list</string>
+    <string name="clear_recent">Clear recent files</string>
+    <string name="add_favorite">Add to favorites</string>
+    <string name="remove_favorite">Remove from favorites</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="search_hint">Find in document</string>
+    <string name="prev">Previous</string>
+    <string name="next">Next</string>
+    <string name="close">Close</string>
+    <string name="share">Share</string>
+    <string name="open_with">Open with…</string>
+    <string name="print">Print</string>
+    <string name="info">File info</string>
+    <string name="loading">Opening…</string>
+    <string name="error_title">Can\'t open this file</string>
+    <string name="err_unsupported">This file type is not supported.</string>
+    <string name="err_encrypted">The file is password-protected.</string>
+    <string name="err_missing">The file is no longer available. It may have been moved or deleted.</string>
+    <string name="err_damaged">The file seems damaged or uses features DocView can\'t read yet.</string>
+    <string name="err_memory">The file is too large to open on this device.</string>
+    <string name="matches">%1$d / %2$d</string>
+    <string name="no_matches">No matches</string>
+    <string name="truncated">Large sheet: showing the first %1$d cells.</string>
+    <string name="notes">Speaker notes</string>
+    <string name="slide_n">Slide %1$d</string>
+    <string name="full_screen">Full screen</string>
+    <string name="wrap">Wrap lines</string>
+    <string name="info_name">Name</string>
+    <string name="info_type">Type</string>
+    <string name="info_size">Size</string>
+    <string name="info_location">Location</string>
+    <string name="info_opened">Opened</string>
+    <string name="info_content">Content</string>
+    <string name="ok">OK</string>
+    <string name="no_app">No app found to open this file</string>
+    <string name="shared_text">Shared text</string>
+    <plurals name="pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="sheets">
+        <item quantity="one">%d sheet</item>
+        <item quantity="other">%d sheets</item>
+    </plurals>
+    <plurals name="slides">
+        <item quantity="one">%d slide</item>
+        <item quantity="other">%d slides</item>
+    </plurals>
+    <plurals name="lines">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
+</resources>

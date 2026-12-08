@@ -1,0 +1,32 @@
+# Apache POI pravi zapise preko refleksije (HSSF RecordFactory, HWPF), pa se čuva ceo paket.
+-keep class org.apache.poi.** { *; }
+-keep class org.apache.logging.log4j.** { *; }
+-keep class org.apache.commons.collections4.** { *; }
+-keep class com.zaxxer.sparsebits.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+
+# POI ima delove za java.awt, javax.imageio, OSGi itd. koji se na Androidu ne koriste.
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
+-dontwarn javax.xml.stream.**
+-dontwarn javax.swing.**
+-dontwarn org.osgi.**
+-dontwarn aQute.bnd.annotation.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn org.apache.commons.**
+-dontwarn org.apache.xmlbeans.**
+-dontwarn org.slf4j.**
+-dontwarn edu.umd.cs.findbugs.annotations.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.brotli.dec.**
+-dontwarn org.tukaani.xz.**
+-dontwarn javax.annotation.**
+-dontwarn org.w3c.dom.**
+-dontwarn javax.xml.**
+-dontwarn org.ietf.jgss.**
+-dontwarn javax.naming.**
+-dontwarn java.beans.**
+-dontwarn java.lang.management.**
+-dontwarn javax.management.**
+-dontwarn javax.script.**
+-dontwarn sun.misc.**

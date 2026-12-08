@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_file">Otvori fajl</string>
+    <string name="recent">Nedavno</string>
+    <string name="favorites">Omiljeni</string>
+    <string name="search_recent">Pretraži nedavne fajlove</string>
+    <string name="filter_all">Sve</string>
+    <string name="filter_pdf">PDF</string>
+    <string name="filter_word">Dokumenti</string>
+    <string name="filter_excel">Tabele</string>
+    <string name="filter_ppt">Prezentacije</string>
+    <string name="filter_text">Tekst</string>
+    <string name="filter_images">Slike</string>
+    <string name="empty_title">Nema nedavnih fajlova</string>
+    <string name="empty_body">Otvorite dokument sa telefona. DocView radi potpuno bez interneta: bez reklama i bez pristupa mreži.</string>
+    <string name="no_results">Nema fajlova koji odgovaraju</string>
+    <string name="supported">Podržani formati</string>
+    <string name="offline_badge">Bez interneta · Bez reklama · Bez praćenja</string>
+    <string name="settings">Podešavanja</string>
+    <string name="language">Jezik</string>
+    <string name="lang_system">Jezik sistema</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Kao sistem</string>
+    <string name="theme_light">Svetla</string>
+    <string name="theme_dark">Tamna</string>
+    <string name="about">O aplikaciji</string>
+    <string name="about_body">DocView %1$s, čitač dokumenata bez interneta.\nAplikacija nema dozvolu za internet, nema reklame ni praćenje. Vaši fajlovi ne napuštaju telefon.</string>
+    <string name="remove_from_list">Ukloni sa liste</string>
+    <string name="clear_recent">Obriši nedavne</string>
+    <string name="add_favorite">Dodaj u omiljene</string>
+    <string name="remove_favorite">Ukloni iz omiljenih</string>
+    <string name="back">Nazad</string>
+    <string name="search">Pretraga</string>
+    <string name="search_hint">Pronađi u dokumentu</string>
+    <string name="prev">Prethodno</string>
+    <string name="next">Sledeće</string>
+    <string name="close">Zatvori</string>
+    <string name="share">Podeli</string>
+    <string name="open_with">Otvori pomoću…</string>
+    <string name="print">Štampaj</string>
+    <string name="info">Podaci o fajlu</string>
+    <string name="loading">Otvaram…</string>
+    <string name="error_title">Fajl ne može da se otvori</string>
+    <string name="err_unsupported">Ova vrsta fajla nije podržana.</string>
+    <string name="err_encrypted">Fajl je zaštićen lozinkom.</string>
+    <string name="err_missing">Fajl više nije dostupan. Možda je premešten ili obrisan.</string>
+    <string name="err_damaged">Fajl je oštećen ili koristi mogućnosti koje DocView još ne čita.</string>
+    <string name="err_memory">Fajl je prevelik za otvaranje na ovom uređaju.</string>
+    <string name="matches">%1$d / %2$d</string>
+    <string name="no_matches">Nema rezultata</string>
+    <string name="truncated">Velika tabela: prikazano je prvih %1$d ćelija.</string>
+    <string name="notes">Beleške</string>
+    <string name="slide_n">Slajd %1$d</string>
+    <string name="full_screen">Preko celog ekrana</string>
+    <string name="wrap">Prelamaj redove</string>
+    <string name="info_name">Ime</string>
+    <string name="info_type">Vrsta</string>
+    <string name="info_size">Veličina</string>
+    <string name="info_location">Lokacija</string>
+    <string name="info_opened">Otvoreno</string>
+    <string name="info_content">Sadržaj</string>
+    <string name="ok">U redu</string>
+    <string name="no_app">Nema aplikacije koja može da otvori ovaj fajl</string>
+    <string name="shared_text">Podeljeni tekst</string>
+    <plurals name="pages">
+        <item quantity="one">%d strana</item>
+        <item quantity="few">%d strane</item>
+        <item quantity="other">%d strana</item>
+    </plurals>
+    <plurals name="sheets">
+        <item quantity="one">%d list</item>
+        <item quantity="few">%d lista</item>
+        <item quantity="other">%d listova</item>
+    </plurals>
+    <plurals name="slides">
+        <item quantity="one">%d slajd</item>
+        <item quantity="few">%d slajda</item>
+        <item quantity="other">%d slajdova</item>
+    </plurals>
+    <plurals name="lines">
+        <item quantity="one">%d red</item>
+        <item quantity="few">%d reda</item>
+        <item quantity="other">%d redova</item>
+    </plurals>
+</resources>
